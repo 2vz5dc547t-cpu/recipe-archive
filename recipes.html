@@ -81,6 +81,9 @@ header .primary{padding:11px;font-size:0;gap:0}.heading button{padding:9px}.stor
 }
 .story .food{border-radius:0;box-shadow:none;width:100%;top:-39%;right:-17%;mask-image:linear-gradient(to right,transparent,#000 10%)}
 .story:hover{background:var(--bg)}
+.tips{margin-top:24px;background:#fff1cb;padding:18px;border-radius:16px;overflow-wrap:anywhere}
+.tips h2{display:flex;align-items:center;gap:8px;font-size:19px;margin-bottom:8px}
+.tips p{white-space:pre-wrap;margin:0}
 .hero button[aria-pressed=true] svg{fill:currentColor}
 .plate{overflow-wrap:anywhere}
 .story .food{width:63%;top:-9%;right:0;border-radius:50%;mask-image:none;box-shadow:4px 8px 14px #301c1838}
@@ -164,6 +167,7 @@ function detail(id,keep=false){
  <div class="split"><div class="panel"><h2>Zutaten</h2><div class="row"><button aria-label="Eine Portion weniger" onclick="change(-1)">−</button><b aria-live="polite" id="portions"></b> Portionen <button aria-label="Eine Portion mehr" onclick="change(1)">+</button></div>
  <div id="amounts"></div><br><button class="primary" onclick="addShopping()" ${r.ingredients.length?'':'disabled'}>Zur Einkaufsliste</button></div>
  <div><h2>Zubereitung</h2>${r.steps.map((s,i)=>`<label class="step"><input type="checkbox"><span>${i+1}. ${esc(s)}</span></label>`).join('')||'Noch keine Schritte eingetragen.'}
+ ${typeof r.tips==='string'&&r.tips.trim()?`<section class="tips"><h2>${icon('idea')}Tipps</h2><p>${esc(r.tips)}</p></section>`:''}
  <p class="muted">${/^https?:\/\//i.test(r.source)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(r.source)+'">Originalrezept öffnen ↗</a>':esc(r.source)}</p></div></div>
  <button class="danger" onclick="removeRecipe()">Rezept löschen</button>`,'detail');amounts()}
 
@@ -189,6 +193,7 @@ function recipeForm(id){
  <details><summary>Kartenfarbe und Symbol</summary><div class="cols"><label>Farbton<input id="color" type="color" value="${esc(r.color||'#e49c45')}"></label><label>Symbol ohne Foto<input id="art" value="${esc(r.art||'🍴')}"></label></div></details></div>
  <div class="panel"><h2>Zutaten</h2><div class="fields"><b>Zutat</b><b>Menge</b><b>Einheit</b></div><div id="rows"></div><button onclick="ingredientRow();$('rows').lastChild.firstChild.focus()">+ Zutat</button></div>
  <label>Zubereitung · ein Schritt pro Zeile<textarea id="steps">${esc((r.steps||[]).join('\n'))}</textarea></label>
+ <label>Tipps (optional)<textarea id="tips" placeholder="Zum Beispiel: Etwas Nudelwasser für die Sauce aufheben.">${esc(r.tips)}</textarea></label>
  <p role="status" id="formStatus"></p><button class="primary" id="saveRecipe" onclick="saveForm()">Rezept speichern</button></div>`,'edit')
  if(pendingPhoto&&/^data:image\//.test(pendingPhoto)){$('photoPreview').src=pendingPhoto;$('photoPreview').hidden=false}
  if(r.ingredients?.length)r.ingredients.forEach(i=>ingredientRow(...i));else ingredientRow()
@@ -205,7 +210,7 @@ function saveForm(){
  if(n&&!/^\d+(?:[.,]\d+)?$/.test(n)){b.focus();$('formStatus').textContent='Menge als Zahl eingeben, z. B. 0,5.';return}
  ingredients.push([name,n?Number(n.replace(',','.')):null,unit])}
  let old=recipes.find(r=>r.id===editId)||{}
- let r={...old,id:editId||Date.now(),title:val('title'),cuisine:val('cuisine'),diet:val('diet'),category:val('category'),servings:+val('servings'),minutes:+val('minutes'),color:val('color'),customColor:old.customColor||val('color')!==(old.color||'#e49c45'),art:val('art'),source:val('source'),favorite:!!old.favorite,photo:pendingPhoto,ingredients,steps:val('steps').split('\n').map(s=>s.trim()).filter(Boolean)}
+ let r={...old,id:editId||Date.now(),title:val('title'),cuisine:val('cuisine'),diet:val('diet'),category:val('category'),servings:+val('servings'),minutes:+val('minutes'),color:val('color'),customColor:old.customColor||val('color')!==(old.color||'#e49c45'),art:val('art'),source:val('source'),favorite:!!old.favorite,photo:pendingPhoto,ingredients,tips:val('tips'),steps:val('steps').split('\n').map(s=>s.trim()).filter(Boolean)}
  let next=[r,...recipes.filter(x=>x.id!==r.id)]
  try{localStorage.setItem(key,JSON.stringify(next))}catch(e){$('formStatus').textContent='Speichern nicht möglich. Bitte ein kleineres Foto wählen oder Speicher freigeben.';return}
  recipes=next;dirty=false;ArchiveBackup.changed('recipe')
