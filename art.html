@@ -83,6 +83,28 @@ header>.row{gap:7px;font-size:13px}.logo{font-size:20px}.logo:before{width:24px;
 .arrows button{width:42px;height:42px}
 }
 @media(max-height:500px){header{display:flex;flex-wrap:wrap}nav{border:0}#title{font-size:28px}#hint{display:none}footer{padding-bottom:6px}}
+#cropDialog{--ink:#f9f8f4;--muted:#c9c5bf;--accent:#f6ca83;background:#161514;color:var(--ink);width:min(100%,760px);height:min(94dvh,900px);max-height:94dvh;overflow:hidden;border-radius:14px}
+#cropDialog[open]{display:flex;flex-direction:column}#cropDialog .form-head{background:#161514;border-color:#ffffff20;padding:12px 18px;flex:none}#cropDialog .form-head h2{font-size:20px;letter-spacing:-.025em}#cropDialog .form-head button{color:white;background:#ffffff16}
+.crop-body{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;padding:0 12px max(12px,env(safe-area-inset-bottom));gap:8px}.crop-body>p{margin:8px 6px 0;font-size:13px;color:#d4d0ca;text-align:center;line-height:1.35}
+.crop-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#100f0e;border-radius:10px;overflow:hidden;touch-action:none}.crop-image-box{flex:none;position:relative;overflow:visible;display:block;max-width:none;line-height:0;touch-action:none}.crop-image-box img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;pointer-events:none}
+.crop-selection{position:absolute;inset:0!important;width:100%!important;height:100%!important;border:0;box-shadow:none;cursor:move}.crop-selection::before{display:none}.crop-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.crop-handle,.crop-handle[data-corner]{position:absolute;width:48px;height:48px;border:0;transform:translate(-50%,-50%);filter:none;right:auto;bottom:auto;touch-action:none;cursor:grab;z-index:3;display:grid;place-items:center}.crop-handle:after{content:'';width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid #e9aa4d;box-shadow:0 0 0 2px #15110db0,0 1px 6px #0008}
+.crop-size{font-size:11px;margin:0;color:#c4c0bb}.crop-actions{flex:none;gap:10px;margin:0}.crop-actions .primary{min-height:50px;background:#f8c779;color:#281b10;font-size:15px}.crop-reset{color:#fff;font-size:13px;min-height:48px;text-decoration:none;padding:8px 10px}.crop-error{color:#ffb4a1;margin:0}
+.crop-wrap{position:relative}
+.crop-lens{position:absolute;z-index:10;pointer-events:none;overflow:hidden;border:2px solid #fff9ee;border-radius:20px;background:#1a1714;box-shadow:0 6px 22px #000b}
+.crop-lens canvas{display:block;width:100%;height:100%}
+.crop-lens-scale{position:absolute;bottom:7px;right:7px;padding:3px 6px;border-radius:5px;color:#fff;background:#15110dda;font:700 11px/1 var(--ui)}
+#cropDialog{padding:0}
+#cropDialog .form-head,.crop-actions{display:flex;align-items:center;justify-content:space-between}
+#cropDialog h2{margin:0}
+#cancelCrop{width:42px;font-size:26px}
+.crop-size{text-align:center}
+.crop-actions .primary{flex:1;padding:6px}
+.crop-error:empty,.hidden{display:none!important}
+.photoTools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.photoTools button{border:var(--line);padding:8px 12px;font-size:14px;flex:auto}
+@media(max-width:600px){#cropDialog{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-height:100dvh;border-radius:0}}
+@media(max-height:500px){#cropDialog{height:100dvh;max-height:100dvh}#cropDialog .form-head{padding:0 12px}.crop-body>p{display:none}.crop-body{gap:3px;padding-bottom:4px}}
 </style></head>
 <body>
 <header>
@@ -99,13 +121,15 @@ header>.row{gap:7px;font-size:13px}.logo{font-size:20px}.logo:before{width:24px;
 <img id="full" alt=""><div class="row"><div id="info"><div id="vTitle"></div><small id="vMeta"></small></div><div class="arrows"><button id="left" aria-label="Vorheriges Werk">←</button><button id="right" aria-label="Nächstes Werk">→</button></div></div></dialog>
 <dialog id="editor"><form id="form">
 <div class="row"><h2 id="heading">Neues Werk</h2><button type="button" class="round" id="cancel" aria-label="Abbrechen">×</button></div>
-<img id="preview" alt="Vorschau" hidden><label>Bild auswählen<input type="file" id="file" accept="image/*"></label>
+<img id="preview" alt="Vorschau" hidden><div class="photoTools"><button type="button" id="snap">Foto aufnehmen</button><button type="button" id="choose">Bild auswählen</button><button type="button" id="recrop">Zuschnitt ändern</button></div>
+<input type="file" id="file" accept="image/*" hidden><input type="file" id="camera" accept="image/*" capture="environment" hidden>
 <label>Titel<input id="name" maxlength="160" placeholder="Ohne Titel"></label>
 <label>Entstanden am<input type="date" id="date"></label>
 <label>Kollektion<input id="group" list="groups" placeholder="Auswählen oder neu eingeben" maxlength="80" autocomplete="off"></label><datalist id="groups"></datalist>
 <label>Private Notizen<textarea id="notes" placeholder="Technik, Gedanken oder Ideen zum Werk …"></textarea></label>
 <p id="error" role="alert"></p>
 <div class="row"><button type="button" id="remove">Werk löschen</button><button class="solid" id="save">Speichern</button></div></form></dialog>
+<dialog id="cropDialog" aria-labelledby="cropTitle"><div class="form-head"><h2 id="cropTitle">Bild zuschneiden</h2><button type="button" id="cancelCrop" aria-label="Zuschnitt abbrechen">×</button></div><div class="crop-body"><p>Ziehe die vier Ecken an die Ränder deines Werks. Eine Lupe zeigt dir die genaue Position.</p><div class="crop-wrap"><div class="crop-image-box" id="cropBox"><img id="cropImage" alt="Bild zum Zuschneiden"><div class="crop-selection" id="cropSelection"><svg class="crop-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="cropMask" fill="#100f0ea8" fill-rule="evenodd"/><polygon id="cropOutline" fill="none" stroke="#f8c779" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><span class="crop-handle" data-corner="tl"></span><span class="crop-handle" data-corner="tr"></span><span class="crop-handle" data-corner="bl"></span><span class="crop-handle" data-corner="br"></span></div></div><div id="cropLens" class="crop-lens hidden" aria-hidden="true"><canvas id="cropLensCanvas"></canvas><span class="crop-lens-scale">3×</span></div></div><div class="crop-size" id="cropSize"></div><div class="crop-error" id="cropError" role="alert"></div><div class="crop-actions"><button type="button" class="crop-reset" id="resetCrop">Zurücksetzen</button><button type="button" class="primary" id="applyCrop">Zuschnitt übernehmen</button></div></div></dialog>
 <dialog id="studio"><div class="row"><h2>Atelier</h2><button class="round" aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
 <p id="intro"></p><button id="present" class="solid">Ausstellung starten ↗</button>
 <button id="share">Portfolio als HTML speichern ↓</button><p>Die aktuelle Auswahl mit Titel, Datum und Kollektion. Private Notizen bleiben draußen. Die Datei kannst du weitergeben.</p><hr>
@@ -201,7 +225,7 @@ on('add',()=>edit());on('edit',()=>{viewer.close();edit(items[display])})
 function edit(w){
  form.reset();editing=w;dirty=false;pending=w;el('error').textContent=''
  el('heading').textContent=w?'Werk bearbeiten':'Neues Werk'
- el('remove').hidden=!w;el('file').required=!w;el('preview').hidden=!w
+ el('remove').hidden=!w;el('recrop').hidden=!w;el('preview').hidden=!w
  if(w)el('preview').src=w.small
  for(let k of ['group','date','notes'])el(k).value=w?.[k]||(k==='group'?el('filter').value:'')
  el('name').value=w?.title||'';editor.showModal()
@@ -209,18 +233,108 @@ function edit(w){
 form.oninput=()=>dirty=true
 editor.oncancel=e=>{if(dirty&&!confirm('Änderungen verwerfen?'))e.preventDefault()}
 on('cancel',()=>{if(!dirty||confirm('Änderungen verwerfen?'))editor.close()})
-el('file').onchange=async e=>{
- const file=e.target.files[0];if(!file)return
- el('save').disabled=true;el('error').textContent='Bild wird vorbereitet …'
- try{const p=await picture(file);if(el('file').files[0]!==file)return
- pending=p;el('preview').src=await uri(p.thumb);el('preview').hidden=false;el('error').textContent=''
- }catch{el('error').textContent='Dieses Bild kann nicht geöffnet werden. Bitte JPEG, PNG oder WebP wählen.';el('file').value='';pending=editing}
- finally{el('save').disabled=false}
+let cropState=null,cropDrag=null;
+const fullCrop=()=>({l:0,t:0,r:1,b:1});
+function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth&&img.naturalHeight?resolve(img):reject(Error('Ungültiges Bild.'));img.onerror=()=>reject(Error('Bildformat nicht lesbar. Bitte JPG, PNG oder WebP verwenden.'));img.src=src})}
+function rectPoints(r){return [[r.l,r.t],[r.r,r.t],[r.r,r.b],[r.l,r.b]]}
+function validQuad(q){if(!Array.isArray(q)||q.length!==4||!q.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))return false;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4];if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])<.0004)return false}return true}
+function pointBounds(q){return {l:Math.min(...q.map(p=>p[0])),t:Math.min(...q.map(p=>p[1])),r:Math.max(...q.map(p=>p[0])),b:Math.max(...q.map(p=>p[1])),points:q.map(p=>p.slice())}}
+function cropDimensions(q,img){const dist=(a,b)=>Math.hypot((a[0]-b[0])*img.naturalWidth,(a[1]-b[1])*img.naturalHeight);return [Math.max(1,Math.round((dist(q[0],q[1])+dist(q[2],q[3]))/2)),Math.max(1,Math.round((dist(q[0],q[3])+dist(q[1],q[2]))/2))]}
+function fitCrop(){if(!cropState||!el('cropDialog').open)return;const stage=document.querySelector('.crop-wrap'),style=getComputedStyle(stage);const w=Math.max(1,stage.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)),h=Math.max(1,stage.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom));const img=cropState.img,k=Math.min(w/img.naturalWidth,h/img.naturalHeight);el('cropBox').style.width=img.naturalWidth*k+'px';el('cropBox').style.height=img.naturalHeight*k+'px';updateCropLens()}
+new ResizeObserver(fitCrop).observe(document.querySelector('.crop-wrap'));
+function updateCrop(){if(!cropState)return;const q=cropState.points;const pts=q.map(p=>p.map(v=>v*100));el('cropOutline').setAttribute('points',pts.map(p=>p.join(',')).join(' '));el('cropMask').setAttribute('d','M0 0H100V100H0Z M'+pts.map(p=>p.join(' ')).join('L')+'Z');for(const [i,c] of ['tl','tr','br','bl'].entries()){const el=document.querySelector('[data-corner='+c+']');el.style.left=pts[i][0]+'%';el.style.top=pts[i][1]+'%'}const [w,h]=cropDimensions(q,cropState.img);el('cropSize').textContent=w+' × '+h+' px'}
+// Magnify the exact selected point from the unmasked source image while it is dragged.
+function hideCropLens(){el('cropLens').classList.add('hidden')}
+function updateCropLens(){
+ if(!cropState||!cropDrag||cropDrag.corner<0||!el('cropDialog').open){hideCropLens();return}
+ const lens=el('cropLens'),canvas=el('cropLensCanvas'),stage=document.querySelector('.crop-wrap'),sr=stage.getBoundingClientRect(),box=el('cropBox').getBoundingClientRect();
+ if(!box.width||!box.height||!sr.width||!sr.height){hideCropLens();return}
+ const p=cropState.points[cropDrag.corner],size=Math.max(60,Math.min(148,Math.floor(sr.width*.40),Math.floor(sr.height*.42))),dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1)),pixels=Math.round(size*dpr);
+ const localX=box.left-sr.left+p[0]*box.width,localY=box.top-sr.top+p[1]*box.height;
+ lens.style.width=size+'px';lens.style.height=size+'px';lens.style.left=(localX<sr.width/2?sr.width-size-10:10)+'px';lens.style.top=(localY<sr.height/2?sr.height-size-10:10)+'px';
+ if(canvas.width!==pixels||canvas.height!==pixels){canvas.width=pixels;canvas.height=pixels}
+ const ctx=canvas.getContext('2d');if(!ctx){hideCropLens();return}
+ const mid=size/2,zoom=3,dw=box.width*zoom,dh=box.height*zoom;
+ ctx.setTransform(pixels/size,0,0,pixels/size,0,0);ctx.fillStyle='#1a1714';ctx.fillRect(0,0,size,size);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(cropState.img,mid-p[0]*dw,mid-p[1]*dh,dw,dh);
+ ctx.beginPath();ctx.moveTo(mid-15,mid);ctx.lineTo(mid-4,mid);ctx.moveTo(mid+4,mid);ctx.lineTo(mid+15,mid);ctx.moveTo(mid,mid-15);ctx.lineTo(mid,mid-4);ctx.moveTo(mid,mid+4);ctx.lineTo(mid,mid+15);
+ ctx.strokeStyle='#17120e';ctx.lineWidth=3.5;ctx.stroke();ctx.strokeStyle='#fff4c9';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.beginPath();ctx.arc(mid,mid,2,0,Math.PI*2);ctx.fillStyle='#f8c779';ctx.fill();
+ lens.classList.remove('hidden');
 }
+const cropSel=el('cropSelection');
+cropSel.addEventListener('pointerdown',e=>{if(!cropState||!e.isPrimary||e.button!==0)return;e.preventDefault();const i=['tl','tr','br','bl'].indexOf(e.target.dataset.corner);cropDrag={id:e.pointerId,x:e.clientX,y:e.clientY,corner:i,points:cropState.points.map(p=>p.slice())};cropSel.setPointerCapture(e.pointerId);updateCropLens()});
+cropSel.addEventListener('pointermove',e=>{if(!cropState||!cropDrag||cropDrag.id!==e.pointerId)return;const box=el('cropBox').getBoundingClientRect(),dx=(e.clientX-cropDrag.x)/box.width,dy=(e.clientY-cropDrag.y)/box.height,base=cropDrag.points,q=base.map(p=>p.slice()),i=cropDrag.corner;if(i>=0){q[i]=[clamp(base[i][0]+dx,0,1),clamp(base[i][1]+dy,0,1)]}else{const b=pointBounds(base),x=clamp(dx,-b.l,1-b.r),y=clamp(dy,-b.t,1-b.b);for(let n=0;n<4;n++)q[n]=[base[n][0]+x,base[n][1]+y]}if(validQuad(q)){cropState.points=q;updateCrop()}updateCropLens()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>cropSel.addEventListener(ev,e=>{if(cropDrag&&e.pointerId!==cropDrag.id)return;cropDrag=null;hideCropLens()}));el('resetCrop').onclick=()=>{if(cropState){cropState.points=rectPoints(fullCrop());updateCrop()}};el('cancelCrop').onclick=()=>el('cropDialog').close();
+// Projectively rectify the four selected corners. Legacy rectangle crops continue to work.
+function rectify(img,q){const [w,h]=cropDimensions(q,img),scale=Math.min(1,3000/w,3000/h),out=document.createElement('canvas');out.width=Math.max(1,Math.round(w*scale));out.height=Math.max(1,Math.round(h*scale));const dst=out.getContext('2d'),src=document.createElement('canvas');const reduction=Math.min(1,4096/Math.max(img.naturalWidth,img.naturalHeight));src.width=Math.max(1,Math.round(img.naturalWidth*reduction));src.height=Math.max(1,Math.round(img.naturalHeight*reduction));const ctx=src.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,src.width,src.height);const sw=src.width,sh=src.height,pix=ctx.getImageData(0,0,sw,sh).data;const result=dst.createImageData(out.width,out.height),d=result.data;const [p0,p1,p2,p3]=q;const dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],sx=p0[0]-p1[0]+p2[0]-p3[0],sy=p0[1]-p1[1]+p2[1]-p3[1],den=dx1*dy2-dx2*dy1;if(Math.abs(den)<1e-8)throw Error('Ungültiger Zuschnitt');const g=(sx*dy2-dx2*sy)/den,k=(dx1*sy-sx*dy1)/den,a=p1[0]-p0[0]+g*p1[0],b=p3[0]-p0[0]+k*p3[0],c=p0[0],e=p1[1]-p0[1]+g*p1[1],f=p3[1]-p0[1]+k*p3[1],j=p0[1];
+for(let y=0;y<out.height;y++){const v=(y+.5)/out.height;for(let x=0;x<out.width;x++){const u=(x+.5)/out.width,m=g*u+k*v+1,px=clamp((a*u+b*v+c)/m*sw-.5,0,sw-1),py=clamp((e*u+f*v+j)/m*sh-.5,0,sh-1),ix=Math.floor(px),iy=Math.floor(py),tx=px-ix,ty=py-iy,i00=(iy*sw+ix)*4,i01=(iy*sw+Math.min(ix+1,sw-1))*4,i10=(Math.min(iy+1,sh-1)*sw+ix)*4,i11=(Math.min(iy+1,sh-1)*sw+Math.min(ix+1,sw-1))*4,o=(y*out.width+x)*4;for(let z=0;z<4;z++)d[o+z]=(pix[i00+z]*(1-tx)+pix[i01+z]*tx)*(1-ty)+(pix[i10+z]*(1-tx)+pix[i11+z]*tx)*ty;}}
+src.width=src.height=1;dst.putImageData(result,0,0);return out}
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
+const cropDialog=el('cropDialog')
+let token=0
+function busy(b){
+ for(const id of ['save','choose','snap','recrop'])el(id).disabled=b
+}
+async function beginCrop(original,points){
+ const url=URL.createObjectURL(original),id=++token
+ busy(true)
+ try{
+ const img=await loadImage(url)
+ if(!editor.open||id!==token){URL.revokeObjectURL(url);return}
+ cropState={original,url,img,points:validQuad(points)?points.map(p=>p.slice()):rectPoints(fullCrop())}
+ cropDrag=null
+ el('cropImage').src=url;el('cropError').textContent='';el('applyCrop').disabled=false
+ cropDialog.showModal();fitCrop();updateCrop();requestAnimationFrame(fitCrop)
+ }catch{URL.revokeObjectURL(url);el('error').textContent='Bild nicht lesbar. Bitte JPEG, PNG oder WebP wählen.'}
+ finally{if(id===token)busy(false)}
+}
+for(const [button,input] of [['choose','file'],['snap','camera']]){
+ on(button,()=>el(input).click())
+ el(input).onchange=e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(file)beginCrop(file)
+ }
+}
+on('recrop',()=>beginCrop(pending.original||pending.blob,pending.points))
+on('resetCrop',()=>{cropState.points=rectPoints(fullCrop());updateCrop()})
+on('cancelCrop',()=>cropDialog.close())
+cropDialog.onclose=()=>{
+ hideCropLens();cropDrag=null
+ el('cropImage').removeAttribute('src')
+ if(cropState)URL.revokeObjectURL(cropState.url)
+ cropState=null
+}
+editor.addEventListener('close',()=>{token++;busy(false)})
+async function prepare(original,points,img){
+ if(!points||JSON.stringify(points)===JSON.stringify(rectPoints(fullCrop())))return picture(original)
+ if(!validQuad(points))throw Error()
+ const url=img?null:URL.createObjectURL(original)
+ try{
+ const canvas=rectify(img||await loadImage(url),points)
+ const file=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(),'image/png'))
+ canvas.width=canvas.height=1
+ return {...await picture(file),original,points}
+ }finally{if(url)URL.revokeObjectURL(url)}
+}
+on('applyCrop',async()=>{
+ const state=cropState,points=state.points.map(p=>p.slice())
+ el('applyCrop').disabled=true
+ try{
+ const next=await prepare(state.original,points,state.img)
+ const src=await uri(next.thumb)
+ if(!cropDialog.open||cropState!==state)return
+ pending=next;dirty=true;el('preview').src=src
+ el('preview').hidden=el('recrop').hidden=false
+ el('error').textContent='';cropDialog.close()
+ }catch{if(state===cropState){el('cropError').textContent='Zuschnitt fehlgeschlagen. Bitte erneut versuchen.';el('applyCrop').disabled=false}}
+})
 form.onsubmit=async e=>{
- e.preventDefault();if(!pending||el('save').disabled)return
- const group=el('group').value.trim(),{blob,thumb,ratio}=pending
- const w={id:editing?.id||crypto.randomUUID(),created:editing?.created||Date.now(),title:el('name').value.trim()||'Ohne Titel',notes:el('notes').value,date:el('date').value,group:works.find(x=>x.group.toLowerCase()===group.toLowerCase())?.group||group,blob,thumb,ratio}
+ e.preventDefault();if(!pending){el('error').textContent='Bitte zuerst ein Bild auswählen.';el('choose').focus();return}
+ if(el('save').disabled)return
+ const group=el('group').value.trim(),{blob,thumb,ratio,original,points}=pending
+ const w={id:editing?.id||crypto.randomUUID(),created:editing?.created||Date.now(),title:el('name').value.trim()||'Ohne Titel',notes:el('notes').value,date:el('date').value,group:works.find(x=>x.group.toLowerCase()===group.toLowerCase())?.group||group,blob,thumb,ratio,original,points}
  el('save').disabled=true
  try{await transaction(s=>s.put(w));editor.close();el('filter').value='';await refresh();say('Werk gespeichert')}
  catch{el('error').textContent='Speichern fehlgeschlagen. Prüfe den freien Browserspeicher.'}
@@ -237,7 +351,7 @@ async function task(id,fn){
 }
 on('backup',()=>task('backup',async()=>{
  const data=[]
- for(const {id,title,group,date,notes,created,blob} of works)data.push({id,title,group,date,notes,created,image:await uri(blob)})
+ for(const {id,title,group,date,notes,created,blob,original,points} of works)data.push({id,title,group,date,notes,created,points,image:await uri(original||blob)})
  download(new Blob([JSON.stringify({artArchive:1,data})],{type:'application/json'}),'Art-Archive-'+new Date().toISOString().slice(0,10)+'.json')
  return 'Sicherung mit privaten Notizen erstellt.'
 }))
@@ -248,12 +362,12 @@ el('import').onchange=e=>{
  const {artArchive,data}=JSON.parse(await f.text())
  if(artArchive!==1||!Array.isArray(data))throw Error()
  const add=[]
- for(const {id,title,group,date,notes,created,image} of data){
+ for(const {id,title,group,date,notes,created,image,points} of data){
  if(![id,title,group,date,notes,image].every(v=>typeof v==='string')||!Number.isFinite(created)||!/^data:image\/[\w.+-]+;base64,/.test(image))throw Error()
  const old=works.find(w=>w.id===id)
- if(old&&old.title===title&&old.date===date&&old.group===group&&old.notes===notes&&await uri(old.blob)===image)continue
+ if(old&&old.title===title&&old.date===date&&old.group===group&&old.notes===notes&&JSON.stringify(old.points)===JSON.stringify(points)&&await uri(old.original||old.blob)===image)continue
  const blob=await (await fetch(image)).blob()
- add.push({id:old?crypto.randomUUID():id,title,group,date,notes,created,...await picture(blob)})
+ add.push({id:old?crypto.randomUUID():id,title,group,date,notes,created,...await prepare(blob,points)})
  }
  if(!add.length)return 'Alle Werke sind schon vorhanden.'
  if(!confirm(add.length+' Werke hinzufügen? Bestehende Werke bleiben erhalten.'))return 'Abgebrochen.'
