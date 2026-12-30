@@ -33,7 +33,7 @@ function normalize(data){
 let state=empty(),storageMessage='',screen='library',shownMonth=monthKey(today()),selectedDay=today(),editingLog='',editingGoal=null;
 try{const raw=localStorage.getItem(KEY);if(raw)state=normalize(JSON.parse(raw))}catch(e){storageMessage='Die Tracker-Daten konnten nicht gelesen werden. Bitte prüfe deinen Gerätespeicher.'}
 function setAlert(message=''){el('trackerAlert').textContent=message||storageMessage}
-function persist(next){try{localStorage.setItem(KEY,JSON.stringify(next));state=next;storageMessage='';return true}catch(e){storageMessage='Speichern nicht möglich. Prüfe den freien Gerätespeicher.';setAlert();return false}}
+function persist(next){try{localStorage.setItem(KEY,JSON.stringify(next));state=next;storageMessage='';window.ArchiveBackup?.changed('book');return true}catch(e){storageMessage='Speichern nicht möglich. Prüfe den freien Gerätespeicher.';setAlert();return false}}
 function clone(){return JSON.parse(JSON.stringify(state))}
 function logsBetween(from,to){return state.logs.filter(l=>l.date>=from&&l.date<=to)}
 function score(logs,metric){if(metric==='days')return new Set(logs.map(l=>l.date)).size;if(metric==='books')return new Set(logs.filter(l=>l.finished).map(l=>l.bookId)).size;return logs.reduce((sum,l)=>sum+(l[metric]||0),0)}
@@ -140,6 +140,7 @@ el('readingGoalForm').onsubmit=e=>{
 };
 el('deleteReadingGoal').onclick=()=>{if(!editingGoal||!confirm('Dieses Ziel entfernen? Eine zugehörige Postkarte wird ebenfalls entfernt.'))return;const next=clone();if(editingGoal.scope==='day')next.daily=null;else if(editingGoal.scope==='week')next.weekly=null;else next.monthly=next.monthly.filter(g=>g.id!==editingGoal.id);if(persist(next)){el('readingGoalDialog').close();renderTracker()}else el('goalError').textContent=storageMessage};
 window.getReadingTrackerBackup=()=>clone();
+window.replaceReadingTrackerBackup=data=>{const incoming=normalize(data);if(!persist(incoming))throw Error(storageMessage);renderTracker()};
 window.mergeReadingTrackerBackup=data=>{const incoming=normalize(data),next=clone();next.logs=[...new Map([...next.logs,...incoming.logs].map(l=>[l.id,l])).values()];next.monthly=[...new Map([...next.monthly,...incoming.monthly].map(g=>[g.id,g])).values()];if(incoming.daily)next.daily=incoming.daily;if(incoming.weekly)next.weekly=incoming.weekly;if(!persist(next))throw Error(storageMessage);renderTracker()};
 window.addEventListener('storage',e=>{if(e.key!==KEY)return;try{state=e.newValue?normalize(JSON.parse(e.newValue)):empty();renderTracker()}catch(error){setAlert('Die Tracker-Daten konnten nicht aktualisiert werden.')}});
 window.addEventListener('focus',()=>{if(screen==='tracker')renderTracker()});

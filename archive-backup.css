@@ -1,0 +1,10 @@
+/* Shared, lightweight backup panel retaining each archive's colors */
+.archive-backup-panel{display:block;width:100%;margin:12px 0;padding:16px;border:1px solid #9a99846b;border-radius:12px;background:#ffffff24;text-align:left;color:inherit}
+.archive-backup-panel h2,.archive-backup-panel h3{margin:0 0 6px;font:inherit;font-size:16px;font-weight:700;letter-spacing:-.02em;color:inherit}
+.archive-backup-panel p{font-size:12px;line-height:1.55;margin:6px 0;color:inherit}
+.archive-backup-panel .archive-backup-action{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 9px}
+.archive-backup-panel .archive-backup-action button{flex:1 1 155px;min-height:44px;font-size:13px;font-weight:600;white-space:normal;text-decoration:none;margin:0;padding:10px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+.archive-backup-panel .archive-backup-action button:first-child{background:#324d3e;color:#fff;border-color:#324d3e}
+body .archive-backup-panel.recipe-backup .archive-backup-action button:first-child{background:#a72b30;border-color:#a72b30;color:white}
+.archive-backup-panel .archive-backup-status{font-size:11px;opacity:.85;overflow-wrap:anywhere}
+.archive-backup-panel .archive-backup-hint{font-size:12px;opacity:.9}
